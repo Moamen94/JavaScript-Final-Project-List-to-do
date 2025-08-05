@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>New task</title>
+
+
+</head>
+<body>
+<script>
+const title = document.createElement("h1");
+title.textContent = "To-do List";
+
+const inputNewTask = document.createElement("input");
+inputNewTask.placeholder = "Enter new task";
+
+
+inputNewTask.id = "newTaskInput";
+
+const addButton = document.createElement("button");
+addButton.textContent = "Add";
+
+const allTasksButton = document.createElement("button");
+allTasksButton.textContent = "All";
+
+const completedTasksButton = document.createElement("button");
+completedTasksButton.textContent = "Completed";
+
+const incompleteTasksButton = document.createElement("button");
+incompleteTasksButton.textContent = "Incomplete";
+
+const taskList = document.createElement("ul");
+taskList.id = "taskList";
+
+document.body.append(title, inputNewTask, addButton, allTasksButton, completedTasksButton, incompleteTasksButton, taskList);
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let currentFilter = "all";
+
+function saveTasksToStorage() {
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function renderTasks() {
+  taskList.innerHTML = "";
+
+  let tasksToShow = tasks;
+  if (currentFilter === "completed") {
+    tasksToShow = tasks.filter(task => task.completed === true);
+  } else if (currentFilter === "incomplete") {
+    tasksToShow = tasks.filter(task => task.completed === false);
+  }
+
+  for (let i = 0; i < tasksToShow.length; i++) {
+    const task = tasksToShow[i];
+
+    const listItem = document.createElement("li");
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = task.completed;
+
+    const taskText = document.createElement("span");
+    taskText.textContent = task.text;
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete";
+
+
+    checkbox.onclick = function() {
+      task.completed = checkbox.checked;
+      saveTasksToStorage();
+      renderTasks();
+    };
+
+    deleteButton.onclick = function() {
+      const taskIndex = tasks.indexOf(task);
+      if (taskIndex > -1) {
+        tasks.splice(taskIndex, 1);
+        saveTasksToStorage();
+        renderTasks();
+      }
+    };
+
+    listItem.appendChild(checkbox);
+    listItem.appendChild(taskText);
+    listItem.appendChild(deleteButton);
+    taskList.appendChild(listItem);
+  }
+}
+
+addButton.onclick = function() {
+  const text = inputNewTask.value.trim();
+  if (text !== "") {
+    const newTask = { text: text, completed: false };
+    tasks.push(newTask);
+    inputNewTask.value = "";
+    saveTasksToStorage();
+    renderTasks();
+  }
+};
+
+allTasksButton.onclick = function() {
+  currentFilter = "all";
+  renderTasks();
+};
+
+completedTasksButton.onclick = function() {
+  currentFilter = "completed";
+  renderTasks();
+};
+
+incompleteTasksButton.onclick = function() {
+  currentFilter = "incomplete";
+  renderTasks();
+};
+
+renderTasks();
+</script>
+</body>
+</html>
